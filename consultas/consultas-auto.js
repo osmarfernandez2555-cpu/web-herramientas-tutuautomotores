@@ -16,9 +16,12 @@ const filas=()=>{const l=consultasDe(S.prov,S.registro);if(!S.prov||S.prov==="C�
 const deudas=()=>filas().map(x=>x[0]).filter(n=>!INFO.includes(n));
 function lista(){$("cons").innerHTML=filas().map(([n,d,u],i)=>{const r=S.r[n]||{},a=`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}<small>${esc(d)}</small></a>`;
  return`<li>${a}${INFO.includes(n)?"":`<select id="e${i}" data-n="${esc(n)}" aria-label="Resultado de ${esc(n)}">${Object.entries(ESTADO).map(([k,t])=>`<option value="${k}"${k===(r.e||"")?" selected":""}>${t}</option>`).join("")}</select><input id="i${i}" data-n="${esc(n)}" data-plata inputmode="decimal" aria-label="Importe de ${esc(n)}" placeholder="Importe" value="${enCampo(r.i)}"${r.e==="con"?"":" disabled"}>`}</li>`}).join("")}
+// La misma deuda municipal puede figurar en Rentas y en la Municipalidad: va la más alta, sin sumarlas.
+const MUNI="Municipalidad de Córdoba",debe=n=>S.r[n]?.e==="con"?S.r[n].i||0:0,dosMuni=()=>debe(TASA)&&debe(MUNI)&&deudas().includes(TASA);
+const total=()=>suma(deudas().map(debe))-(dosMuni()?Math.min(debe(TASA),debe(MUNI)):0);
 function resumen(){$("tit").textContent=S.dominio||"Sin patente";const d=deudas(),con=d.filter(n=>S.r[n]?.e==="con"),falta=d.filter(n=>!S.r[n]?.e),sinImp=con.filter(n=>!S.r[n].i);
- $("res").innerHTML=d.filter(n=>S.r[n]?.e).map(n=>`<div><dt>${esc(n)}</dt><dd>${S.r[n].e==="con"?plata(S.r[n].i):"Sin deuda"}</dd></div>`).join("")+`<div class="total"><dt>${falta.length||sinImp.length?"Deuda encontrada hasta ahora":"Deuda total"}</dt><dd>${plata(suma(con.map(n=>S.r[n].i||0)))}</dd></div>`;
- const t=[];if(falta.length)t.push("Falta consultar: "+falta.join(", ")+".");if(sinImp.length)t.push("Falta el importe: "+sinImp.join(", ")+".");$("faltan").hidden=!t.length;$("faltan").textContent=t.join(" ")}
+ $("res").innerHTML=d.filter(n=>S.r[n]?.e).map(n=>`<div><dt>${esc(n)}</dt><dd>${S.r[n].e==="con"?plata(S.r[n].i):"Sin deuda"}</dd></div>`).join("")+`<div class="total"><dt>${falta.length||sinImp.length?"Deuda encontrada hasta ahora":"Deuda total"}</dt><dd>${plata(total())}</dd></div>`;
+ const t=[];if(falta.length)t.push("Falta consultar: "+falta.join(", ")+".");if(sinImp.length)t.push("Falta el importe: "+sinImp.join(", ")+".");if(dosMuni())t.push("La tasa municipal puede figurar en las dos páginas: sumé solo la más alta.");if(con.filter(n=>/^(Multas|SUATS)/.test(n)).length>1)t.push("Hay multas en más de una página y pueden ser las mismas actas: comparalas antes de cobrar.");$("faltan").hidden=!t.length;$("faltan").textContent=t.join(" ")}
 function todo(){for(const k of["dominio","prov","registro"])$(k).value=S[k];lista();resumen()}
 let tA;const aviso=t=>{$("aviso").textContent=t;clearTimeout(tA);tA=setTimeout(()=>$("aviso").textContent="",6000)};
 const mostrar=(t,av=[])=>{$("leido").hidden=false;$("leido").innerHTML=`<b>${esc(t)}</b><ul>${av.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`};
@@ -46,7 +49,7 @@ async function traer(f){if(!f)return;mostrar("Leyendo "+f.name+"…");let r;
 $("pdf").onchange=e=>{const f=e.target.files[0];e.target.value="";traer(f)};
 addEventListener("dragover",e=>{if([...e.dataTransfer.types].includes("Files"))e.preventDefault()});
 addEventListener("drop",e=>{if(e.dataTransfer.files.length){e.preventDefault();traer(e.dataTransfer.files[0])}});
-$("copiar").onclick=async()=>{const d=deudas(),con=d.filter(n=>S.r[n]?.e==="con"),l=[`*Consultas ${S.dominio}*`,...d.map(n=>`${n}: ${S.r[n]?.e==="con"?(S.r[n].i?plata(S.r[n].i):"tiene deuda, falta el importe"):ESTADO[S.r[n]?.e||""].toLowerCase()}`),"",`*Deuda encontrada: ${plata(suma(con.map(n=>S.r[n].i||0)))}*`];
+$("copiar").onclick=async()=>{const d=deudas(),con=d.filter(n=>S.r[n]?.e==="con"),l=[`*Consultas ${S.dominio}*`,...d.map(n=>`${n}: ${S.r[n]?.e==="con"?(S.r[n].i?plata(S.r[n].i):"tiene deuda, falta el importe"):ESTADO[S.r[n]?.e||""].toLowerCase()}`),"",`*Deuda encontrada: ${plata(total())}*`];
  try{await navigator.clipboard.writeText(l.join("\n"));aviso("Resumen copiado.")}catch{aviso("El navegador no dejó copiar.")}};
 $("nuevo").onclick=()=>{S=vacio();$("leido").hidden=true;todo();guardar();$("dominio").focus()};
 $("prov").innerHTML='<option value="">Elegir</option>'+PROVINCIAS.map(p=>`<option>${p}</option>`).join("");todo();
