@@ -6,22 +6,25 @@ const enCampo=n=>n?(+n).toLocaleString("es-AR",{minimumFractionDigits:n%1?2:0,ma
 const hoy=()=>{const d=new Date;return[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 const disco={leer(k,x){try{return JSON.parse(localStorage.getItem("posventa-"+k))??x}catch{return x}},guardar(k,v){try{localStorage.setItem("posventa-"+k,JSON.stringify(v));return true}catch{return false}}};
 
-/* Valores de los últimos informes de Tutu (diciembre 2026). Se cambian en "Valores habituales". */
-const VAL={dom:["Informe de dominio",20000],mul:["Informe de multas",20000],f08:["Formulario 08",80000],ver:["Verificación policial",150000],adm:["Gastos administrativos",50000],min:["Mínimo de posición venta",300000]};
+/* Posición venta va en un solo total, sin detalle (Adrian, 26/12/2026). Se cambia en "Valores habituales". */
+const VAL={dom:["Informe de dominio",20000],mul:["Informe de multas",20000],pos:["Posición venta (total)",300000]};
 let vals={...Object.fromEntries(Object.entries(VAL).map(([k,v])=>[k,v[1]])),...disco.leer("valores",{})};
 
 const ENTREGA={"":"A traer",si:"Ya lo dejó",no:"No posee"};
 const DEUDA={"":"Sin consultar",sin:"No registra deuda",ex:"Exento",con:"Tiene deuda"};
 
+const posicion=()=>({n:"POSICION VENTA",libre:1,f:"GESTIONA TUTU AUTOMOTORES",o:"FORMULARIOS, VERIFICACION, FIRMAS Y GESTORIA",i:vals.pos});
+// Un borrador empezado con los tres costos separados pasa al total único. Los informes guardados quedan como se hicieron.
+function unificar(s){const v=["FORMULARIO 08","VERIFICACION POLICIAL","GASTOS ADMINISTRATIVOS"];if(s?.doc?.some(x=>v.includes(x.n)))s.doc=[posicion(),...s.doc.filter(x=>!v.includes(x.n))];return s}
 const nuevo=(tipo="CONSIGNACION")=>({id:"p"+Date.now().toString(36),tipo,dominio:"",auto:"",cliente:"",tel:"",operacion:"",fecha:hoy(),prov:"",registro:"",sumarInf:tipo==="CONSIGNACION",valor:0,mEstado:"",nota:"PRECIOS SUJETOS A MODIFICACIÓN.",
  inf:[{n:"INFORME DE DOMINIO",f:"",o:"",i:vals.dom},{n:"INFORME DE MULTAS",f:"",o:"",i:vals.mul}],
- doc:[{n:"FORMULARIO 08",libre:1,f:"F08 + FIRMA",o:"",i:vals.f08},{n:"VERIFICACION POLICIAL",libre:1,f:"GESTIONA TUTU AUTOMOTORES",o:"F-12 + TASAS + CONTRATACION DE SERVICIO.",i:vals.ver},
+ doc:[posicion(),
   ...["TITULO DEL AUTOMOTOR","TARJETA VERDE","TARJETAS AUTORIZADOS","MANUAL","2DA LLAVE","TUERCA ANTIRROBO"].map(n=>({n,e:"",o:"",i:0})),
-  {n:"ART 25",libre:1,f:"",o:"",i:0},{n:"GASTOS ADMINISTRATIVOS",libre:1,f:"",o:"",i:vals.adm}],
+  {n:"ART 25",libre:1,f:"",o:"",i:0}],
  pat:[["muni","MUNICIPALIDAD"],["rentas","RENTAS (PROVINCIA)"],["proc","PROCURACION"]].map(([id,n])=>({id,n,f:"",e:"",o:"",i:0})),
  mul:[]});
 function deMuestra(){const s=nuevo();Object.assign(s,{ej:1,dominio:"AB123CD",auto:"FIAT CRONOS DRIVE 1.3 2022",cliente:"JUAN PEREZ",tel:"351 555-0100",prov:"Córdoba",registro:"CORDOBA N° 2",mEstado:"con",valor:15000000});
- s.inf[0].o="SIN NOVEDADES";s.inf[0].f=s.inf[1].f=hoy();s.doc[0].o="JUAN PEREZ";for(const i of[2,3,5])s.doc[i].e="si";s.doc[4].e="no";
+ s.inf[0].o="SIN NOVEDADES";s.inf[0].f=s.inf[1].f=hoy();for(const i of[1,2,4])s.doc[i].e="si";s.doc[3].e="no";
  Object.assign(s.pat[0],{e:"con",f:"10/2026 AL 12/2026",i:142350.4});Object.assign(s.pat[1],{e:"sin"});s.pat[2].e="";
  s.mul=[{l:"SANTA FE",f:"14/02/2025",o:"EXCESO DE VELOCIDAD",i:198740}];return s}
 
@@ -53,8 +56,6 @@ function resumen(){const c=cuentas(),p=pendientes(),f=(t,v,no)=>`<div${no?' clas
  $("rTit").textContent=[S.dominio,S.auto].filter(Boolean).join(" · ")||"Informe nuevo";
  const sinPat=S.pat.some(x=>!x.e&&x.id!=="proc");
  $("res").innerHTML=(S.sumarInf?f("Informes",c.inf):"")+f("Posición venta",c.doc)+f("Patentes",c.pat,sinPat&&!c.pat?"Sin consultar":"")+f("Multas",c.mul,S.mEstado?"":"Sin consultar")+`<div class="total"><dt>${p.some(x=>/consultar|importe/.test(x))?"Total hasta ahora":"Total a cargo del cliente"}</dt><dd>${plata(c.total)}</dd></div>`;
- const falta=vals.min-c.doc;$("minimo").hidden=!(falta>0);
- if(falta>0)$("minimo").innerHTML=`La posición venta está ${plata(falta)} abajo del mínimo de ${plata(vals.min)}. <button type="button" id="bMin">Sumarlo a gastos administrativos</button>`;
  const v=importe(S.valor);$("neto").hidden=!v;if(v)$("neto").innerHTML=`Le queda al cliente <b>${plata(v-c.total)}</b>`;
  $("faltan").hidden=!p.length;$("faltan").textContent="Falta: "+p.join(", ")+"."}
 function tipoVista(){for(const e of document.querySelectorAll(".soloC"))e.hidden=S.tipo!=="CONSIGNACION";for(const e of document.querySelectorAll(".soloR"))e.hidden=S.tipo!=="RECEPCION"}
@@ -75,7 +76,6 @@ document.addEventListener("change",e=>{if("plata"in e.target.dataset)e.target.va
 document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b)return;const d=b.dataset;
  if(d.mas){S[d.mas].push(d.mas==="mul"?{l:"",f:"",o:"",i:0}:{n:"",f:"",e:"con",o:"",i:0});if(d.mas==="mul"){S.mEstado="con";$("mEstado").value="con"}filas();$(`${d.mas}-${S[d.mas].length-1}-${d.mas==="mul"?"l":"n"}`).focus()}
  else if(d.quita)S[d.quita].splice(d.i,1),filas();
- else if(b.id==="bMin"){const g=S.doc.find(x=>x.n==="GASTOS ADMINISTRATIVOS");g.i=suma([importe(g.i),vals.min-cuentas().doc]);filas()}
  else if("cerrar"in d)return b.closest("dialog").close();
  else if(b.closest("#links")){if(S.dominio)navigator.clipboard?.writeText(S.dominio).then(()=>aviso("Patente "+S.dominio+" copiada"),()=>{});return}
  else return;
@@ -95,7 +95,7 @@ async function traerPdf(f){if(!f)return;mostrar("Leyendo "+f.name+"…");let r;
  S.dominio=r.dominio;S.auto=S.auto||(r.auto||"");S.mEstado=r.estado;S.mul=r.multas;S.inf[1].f=r.fecha||"";
  const av=[...r.avisos];
  if(r.fecha){const dias=Math.round((new Date(hoy()+"T12:00")-new Date(r.fecha+"T12:00"))/864e5);if(dias>30)av.unshift(`El informe tiene ${dias} días. Conviene pedir uno nuevo.`)}
- if(r.titular){if(!S.cliente)S.cliente=r.titular;else if(S.cliente.trim().toUpperCase()!==r.titular.toUpperCase())av.push(`El titular del informe es ${r.titular}, distinto del cliente cargado.`);if(!S.doc[0].o)S.doc[0].o="TITULAR: "+r.titular}
+ if(r.titular){if(!S.cliente)S.cliente=r.titular;else if(S.cliente.trim().toUpperCase()!==r.titular.toUpperCase())av.push(`El titular del informe es ${r.titular}, distinto del cliente cargado.`);const ti=S.doc.find(x=>x.n==="TITULO DEL AUTOMOTOR");if(ti&&!ti.o)ti.o="TITULAR: "+r.titular}
  if(r.noConsultadas?.length){const n="MULTAS SIN CONSULTAR EN: "+r.noConsultadas.join(", ").toUpperCase()+".";if(!S.nota.includes(n))S.nota=(S.nota+"\n"+n).trim()}
  todo();borrador();mostrar(r.estado==="sin"?`${r.dominio}: sin multas en las jurisdicciones consultadas.`:r.estado==="con"?`${r.dominio}: cargué multas por ${plata(r.total)}.`:`${r.dominio}: revisalo a mano.`,av)}
 $("pdf").onchange=e=>{const f=e.target.files[0];e.target.value="";traerPdf(f)};
@@ -123,7 +123,7 @@ $("bPdf").onclick=async()=>{const b=$("bPdf");b.disabled=true;
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   aviso("Listo: "+nombre)}catch(e){console.error(e);aviso("No se descargó el PDF.")}finally{b.disabled=false}};
 $("bWa").onclick=async()=>{const c=cuentas(),l=[`*Posición venta ${S.dominio}*`,S.auto,""];
- if(S.sumarInf)l.push("Informes: "+plata(c.inf));l.push("Posición venta (formularios, verificación y gestión): "+plata(c.doc));
+ if(S.sumarInf)l.push("Informes: "+plata(c.inf));l.push("Posición venta: "+plata(c.doc));
  for(const p of S.pat)if(p.e||p.id!=="proc")l.push(`${p.n}: ${p.e==="con"?plata(importe(p.i))+(p.f?" ("+p.f+")":""):DEUDA[p.e]}`);
  l.push("Multas: "+(S.mEstado==="con"?plata(c.mul):S.mEstado?"sin multas":"sin consultar"),"",`*Total: ${plata(c.total)}*`);
  const tr=S.doc.filter(d=>!d.libre&&!d.e).map(d=>d.n.toLowerCase());if(tr.length)l.push("","Para traer: "+tr.join(", ")+".");
@@ -141,7 +141,7 @@ $("bValores").onclick=()=>{$("vals").innerHTML=Object.entries(VAL).map(([k,v])=>
 $("bValOk").onclick=()=>{for(const k in VAL)vals[k]=importe($("v-"+k).value);disco.guardar("valores",vals);$("dValores").close();resumen();aviso("Valores guardados para los próximos informes.")};
 
 $("prov").innerHTML='<option value="">Elegir</option>'+PROVINCIAS.map(p=>`<option>${p}</option>`).join("");
-const arranca=d=>{S=d?.S||disco.leer("borrador",null)||(window.claude?deMuestra():nuevo());todo()};
+const arranca=d=>{S=d?.S||unificar(disco.leer("borrador",null))||(window.claude?deMuestra():nuevo());todo()};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(arranca):arranca(window.claude?.hot?.data);
 }
