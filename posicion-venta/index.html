@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Posición venta</title>
+<meta name="claude:search" content="Formulario para armar el informe de consignación o de recepción de un auto usado: informes, documentación a traer, deuda de patentes e infracciones, con totales y PDF para el cliente. Tiene accesos a las consultas oficiales y lee el PDF de multas y el texto copiado de cada página. Azul y blanco, tipo planilla.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css"></head><body>
+
+<header><div class="in">
+ <img src="logo.png" alt="Tutu Automotores" width="150" height="47">
+ <h1>Posición venta</h1>
+ <nav><button type="button" id="bNuevo">Nuevo</button><button type="button" id="bLista">Guardados</button><button type="button" id="bValores">Valores habituales</button></nav>
+</div></header>
+
+<p id="ejemplo" class="franja" hidden><span>Es un ejemplo con datos inventados.</span> <button type="button" id="bVacio">Empezar uno de verdad</button></p>
+
+<main class="in">
+<div class="pasos">
+
+<section><h2>El auto</h2>
+ <div class="tipo" role="radiogroup" aria-label="Tipo de informe">
+  <label><input type="radio" name="tipo" value="CONSIGNACION" id="tCons"><span>Consignación</span></label>
+  <label><input type="radio" name="tipo" value="RECEPCION" id="tRec"><span>Recepción (entrega en parte de pago)</span></label></div>
+ <div class="campos">
+  <label class="c2">Dominio<input id="dominio" data-k="dominio" class="pat" maxlength="9" autocomplete="off" placeholder="AB123CD"></label>
+  <label class="c4">Auto<input id="auto" data-k="auto" placeholder="Marca, modelo, versión y año"></label>
+  <label class="c3">Cliente<input id="cliente" data-k="cliente"></label>
+  <label class="c3 soloC">Teléfono<input id="tel" data-k="tel" inputmode="tel"></label>
+  <label class="c3 soloR">Operación (auto que se lleva)<input id="operacion" data-k="operacion"></label>
+  <label class="c2">Fecha<input id="fecha" data-k="fecha" type="date"></label>
+  <label class="c2">Radicado en<select id="prov" data-k="prov"></select></label>
+  <label class="c2">Registro N°<input id="registro" data-k="registro" placeholder="Córdoba N° 2"></label>
+ </div></section>
+
+<section><h2>Consultas</h2>
+ <p class="nota">Al abrir una consulta la patente queda copiada: del otro lado solo hay que pegarla.</p>
+ <ul id="links"></ul>
+ <div class="traer">
+  <div><h3>Informe de multas en PDF</h3><p>Soltá acá el PDF de SUATS y se cargan solas las multas, el lugar, la fecha y el importe.</p>
+   <label class="boton claro" for="pdf">Elegir PDF</label><input type="file" id="pdf" accept="application/pdf,.pdf" class="oculto"></div>
+  <div><h3>Deuda de Rentas o Municipalidad</h3><p>En la página del resultado: Ctrl+A, Ctrl+C. Pegalo acá y se carga el total y los períodos.</p>
+   <textarea id="pega" rows="2" aria-label="Pegar el resultado de la consulta" placeholder="Pegar acá"></textarea></div>
+ </div>
+ <div id="leido" role="status" hidden></div></section>
+
+<section><h2>Informes</h2><div class="filas" id="inf"></div></section>
+<section><h2>Documentación a traer</h2><div class="filas" id="doc"></div></section>
+<section><h2>Deuda de patentes</h2><div class="filas" id="pat"></div><button type="button" class="sumar" data-mas="pat">Agregar otra deuda de patente</button></section>
+<section><h2>Infracciones</h2>
+ <label class="estado">Resultado de la consulta<select id="mEstado" data-k="mEstado"><option value="">Sin consultar</option><option value="sin">Sin multas</option><option value="con">Tiene multas</option></select></label>
+ <div class="filas" id="mul"></div><button type="button" class="sumar" data-mas="mul">Agregar una multa</button></section>
+<section><h2>Notas</h2><label>Aparecen en el informe<textarea id="nota" data-k="nota" rows="3"></textarea></label></section>
+</div>
+
+<aside aria-label="Resumen"><div class="caja">
+ <h2 id="rTit"></h2>
+ <dl id="res"></dl>
+ <label class="check"><input type="checkbox" id="sumarInf" data-k="sumarInf"><span>Sumar los informes al total</span></label>
+ <div id="minimo" hidden></div>
+ <label class="valor">Valor del auto (opcional)<input id="valor" data-k="valor" data-plata inputmode="decimal" placeholder="Para ver cuánto le queda al cliente"></label>
+ <p id="neto" hidden></p>
+ <div id="faltan" hidden></div>
+ <button type="button" class="boton" id="bPdf">Descargar PDF</button>
+ <button type="button" class="boton claro" id="bWa">Copiar resumen para WhatsApp</button>
+ <button type="button" class="boton claro" id="bGuardar">Guardar</button>
+ <p id="aviso" role="status"></p>
+</div></aside>
+</main>
+
+<dialog id="dLista"><h2>Guardados</h2><p class="nota">Quedan en este navegador; en otra computadora no se ven.</p><input id="buscar" type="search" placeholder="Buscar por patente, auto o cliente" aria-label="Buscar"><ul id="lista"></ul><button type="button" class="boton claro" data-cerrar>Cerrar</button></dialog>
+<dialog id="dValores"><h2>Valores habituales</h2><p class="nota">Se usan en los informes nuevos. Los ya guardados no cambian.</p><div id="vals"></div><div class="fin"><button type="button" class="boton" id="bValOk">Guardar valores</button><button type="button" class="boton claro" data-cerrar>Cancelar</button></div></dialog>
+<dialog id="dPreg"><p id="pregT"></p><div class="fin"><button type="button" class="boton" id="pregSi"></button><button type="button" class="boton claro" id="pregNo">Cancelar</button></div></dialog>
+
+<script src="lectura.js"></script>
+<script src="informe.js"></script>
+<script src="app.js"></script>
+</body></html>
