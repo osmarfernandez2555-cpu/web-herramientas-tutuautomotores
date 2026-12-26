@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<title>Consultas del auto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../posicion-venta/estilo.css">
+<style>
+.cons{border-top:1px solid #ffffff40}
+.cons li{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px;gap:10px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borde)}
+.cons a{color:var(--link);font-weight:700;text-decoration:none}.cons a:hover{text-decoration:underline}
+.cons small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+@media(max-width:760px){.cons li{grid-template-columns:repeat(2,minmax(0,1fr))}.cons a{grid-column:1/-1}}
+</style></head><body>
+<header><div class="in"><img src="../posicion-venta/logo.png" alt="Tutu Automotores" width="150" height="47"><h1>Consultas del auto</h1>
+ <nav><button type="button" id="nuevo">Otro auto</button></nav></div></header>
+<main class="in"><div class="pasos">
+<section><div class="campos">
+ <label class="c2">Dominio<input id="dominio" class="pat" maxlength="9" autocomplete="off" placeholder="AB123CD"></label>
+ <label class="c2">Radicado en<select id="prov"></select></label>
+ <label class="c2">Localidad o registro<input id="registro" placeholder="Si no es Córdoba capital"></label></div></section>
+<section><h2>Dónde consultar</h2><p class="nota">Al abrir una consulta la patente queda copiada: del otro lado solo hay que pegarla.</p><ul class="cons" id="cons"></ul>
+ <div class="traer">
+  <div><h3>Informe de multas en PDF</h3><p>Soltá acá el PDF de SUATS y se carga solo.</p><label class="boton claro" for="pdf">Elegir PDF</label><input type="file" id="pdf" accept="application/pdf,.pdf" class="oculto"></div>
+  <div><h3>Deuda de Rentas o Municipalidad</h3><p>En la página del resultado: Ctrl+A, Ctrl+C. Pegalo acá y se carga el total.</p><textarea id="pega" rows="2" aria-label="Pegar el resultado de la consulta" placeholder="Pegar acá"></textarea></div></div>
+ <div id="leido" role="status" hidden></div></section>
+</div>
+<aside aria-label="Resumen"><div class="caja"><h2 id="tit"></h2><dl id="res"></dl><div id="faltan" hidden></div>
+ <button type="button" class="boton" id="copiar">Copiar resumen</button><p id="aviso" role="status"></p></div></aside></main>
+<script src="../posicion-venta/lectura.js"></script><script src="../posicion-venta/consultas.js"></script><script src="consultas-auto.js"></script>
+</body></html>

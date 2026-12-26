@@ -10,7 +10,6 @@ const disco={leer(k,x){try{return JSON.parse(localStorage.getItem("posventa-"+k)
 const VAL={dom:["Informe de dominio",20000],mul:["Informe de multas",20000],f08:["Formulario 08",80000],ver:["Verificación policial",150000],adm:["Gastos administrativos",50000],min:["Mínimo de posición venta",300000]};
 let vals={...Object.fromEntries(Object.entries(VAL).map(([k,v])=>[k,v[1]])),...disco.leer("valores",{})};
 
-const PROVS="Córdoba|Buenos Aires|CABA|Catamarca|Chaco|Chubut|Corrientes|Entre Ríos|Formosa|Jujuy|La Pampa|La Rioja|Mendoza|Misiones|Neuquén|Río Negro|Salta|San Juan|San Luis|Santa Cruz|Santa Fe|Santiago del Estero|Tierra del Fuego|Tucumán".split("|");
 const ENTREGA={"":"A traer",si:"Ya lo dejó",no:"No posee"};
 const DEUDA={"":"Sin consultar",sin:"No registra deuda",ex:"Exento",con:"Tiene deuda"};
 
@@ -38,21 +37,7 @@ function pendientes(s=S){const l=[];
  if(!s.dominio)l.push("dominio");if(!s.cliente)l.push("cliente");return l}
 
 /* ---------- Consultas ---------- */
-function consultas(){const p=S.prov,g=q=>"https://www.google.com/search?q="+encodeURIComponent(q),l=[
- ["Radicación (DNRPA)","Dice en qué registro está. Pide un código de la imagen.","https://www.dnrpa.gov.ar/portal_dnrpa/radicacion2.php"],
- ["Estimador de costos (DNRPA)","Costo de la transferencia.","https://sura.jus.gov.ar/siterrss/#!/estimador"],
- ["SUATS para agencias","Multas y patentes adheridas, con el usuario de Tutu.","https://habitualistas.suats.com.ar/"]];
- if(!p||p==="Córdoba")l.push(["Rentas Córdoba","Impuesto provincial y, en el paso siguiente, tasa municipal. Sin usuario.","https://www.rentascordoba.gob.ar/emision/ver-y-pagar/automotor"],
-  ["Municipalidad de Córdoba","Cuotas de Córdoba capital. Sin usuario.","https://tributariomuni.cordoba.gob.ar/automotor"],
-  ["Multas de Caminera","Por patente, en Rentas Córdoba.","https://www.rentascordoba.gob.ar/emision/ver-y-pagar/caminera"],
-  ["Multas de Córdoba capital","Por patente. Sin usuario.","https://tributariomuni.cordoba.gob.ar/multas"]);
- if(p==="Buenos Aires")l.push(["ARBA","Patente de la provincia.","https://www.arba.gov.ar/"],["Multas de Buenos Aires","InfraccionesBA, por patente.","https://infraccionesba.gba.gob.ar/consulta-infraccion"]);
- else if(p==="CABA")l.push(["Patente de CABA","Boletas, saldos y deuda.","https://buenosaires.gob.ar/tramites/patentes-automotores-consulta-de-boletas-saldos-y-deuda"]);
- else if(p==="Santa Fe")l.push(["Patente de Santa Fe","Liquidación de deuda.","https://www.santafe.gov.ar/e-pt-liq-deuda/"]);
- else if(p&&p!=="Córdoba")l.push(["Rentas de "+p,"Busca la página oficial. Entrá solo a la que termina en gob.ar o gov.ar.",g("rentas "+p+" deuda automotor por dominio sitio oficial gob.ar")]);
- if(p&&p!=="Córdoba")l.push(["Municipalidad del titular","Busca la página oficial, si el municipio cobra aparte.",g("municipalidad "+(S.registro||p)+" deuda automotor dominio sitio oficial gob.ar")]);
- l.push(["Multas nacionales (Seguridad Vial)","Por patente, jurisdicciones adheridas. Tiene control de robot.","https://consultainfracciones.seguridadvial.gob.ar/"]);
- $("links").innerHTML=l.map(([a,b,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}<small>${esc(b)}</small></a></li>`).join("")}
+function consultas(){$("links").innerHTML=consultasDe(S.prov,S.registro).map(([a,b,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}<small>${esc(b)}</small></a></li>`).join("")}
 
 /* ---------- Pantalla ---------- */
 const op=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===(v||"")?" selected":""}>${t}</option>`).join("");
@@ -155,7 +140,7 @@ $("lista").onclick=e=>{const b=e.target.closest("button");if(!b)return;const l=d
 $("bValores").onclick=()=>{$("vals").innerHTML=Object.entries(VAL).map(([k,v])=>`<label>${v[0]}<input id="v-${k}" data-plata inputmode="decimal" value="${enCampo(vals[k])}"></label>`).join("");$("dValores").showModal()};
 $("bValOk").onclick=()=>{for(const k in VAL)vals[k]=importe($("v-"+k).value);disco.guardar("valores",vals);$("dValores").close();resumen();aviso("Valores guardados para los próximos informes.")};
 
-$("prov").innerHTML='<option value="">Elegir</option>'+PROVS.map(p=>`<option>${p}</option>`).join("");
+$("prov").innerHTML='<option value="">Elegir</option>'+PROVINCIAS.map(p=>`<option>${p}</option>`).join("");
 const arranca=d=>{S=d?.S||disco.leer("borrador",null)||(window.claude?deMuestra():nuevo());todo()};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(arranca):arranca(window.claude?.hot?.data);
