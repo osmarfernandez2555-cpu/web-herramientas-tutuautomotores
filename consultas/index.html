@@ -1,30 +1,22 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Consultas del auto</title>
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../posicion-venta/estilo.css">
 <style>
-.cons{border-top:1px solid #ffffff40}
-.cons li{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px;gap:10px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borde)}
-.cons a{color:var(--link);font-weight:700;text-decoration:none}.cons a:hover{text-decoration:underline}
-.cons small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
-@media(max-width:760px){.cons li{grid-template-columns:repeat(2,minmax(0,1fr))}.cons a{grid-column:1/-1}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#13253c,#0F1B2A 45%,#14294a);color:#eef4fa;font:400 17px/1.5 Roboto,Arial,sans-serif}
+main{width:min(420px,calc(100% - 32px));box-sizing:border-box;background:#142537;border:1px solid #ffffff38;border-radius:14px;padding:26px}
+h1{margin:0 0 8px;font-size:24px}p{margin:0 0 18px;color:#c3d2e1}
+a{display:block;padding:12px 18px;border-radius:12px;background:#82B735;color:#0F1B2A;font-weight:700;text-align:center;text-decoration:none}a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </style></head><body>
-<header><div class="in"><img src="../posicion-venta/logo.png" alt="Tutu Automotores" width="150" height="47"><h1>Consultas del auto</h1>
- <nav><button type="button" id="nuevo">Otro auto</button></nav></div></header>
-<main class="in"><div class="pasos">
-<section><div class="campos">
- <label class="c2">Dominio<input id="dominio" class="pat" maxlength="9" autocomplete="off" placeholder="AB123CD"></label>
- <label class="c2">Radicado en<select id="prov"></select></label>
- <label class="c2">Localidad o registro<input id="registro" placeholder="Si no es Córdoba capital"></label></div></section>
-<section><h2>Dónde consultar</h2><p class="nota">Al abrir una consulta la patente queda copiada: del otro lado solo hay que pegarla.</p><ul class="cons" id="cons"></ul>
- <div class="traer">
-  <div><h3>Informe de multas en PDF</h3><p>Soltá acá el PDF de SUATS y se carga solo.</p><label class="boton claro" for="pdf">Elegir PDF</label><input type="file" id="pdf" accept="application/pdf,.pdf" class="oculto"></div>
-  <div><h3>Deuda de Rentas o Municipalidad</h3><p>En la página del resultado: Ctrl+A, Ctrl+C. Pegalo acá y se carga el total.</p><textarea id="pega" rows="2" aria-label="Pegar el resultado de la consulta" placeholder="Pegar acá"></textarea></div></div>
- <div id="leido" role="status" hidden></div></section>
-</div>
-<aside aria-label="Resumen"><div class="caja"><h2 id="tit"></h2><dl id="res"></dl><div id="faltan" hidden></div>
- <button type="button" class="boton" id="copiar">Copiar resumen</button><p id="aviso" role="status"></p></div></aside></main>
-<script src="../posicion-venta/lectura.js"></script><script src="../posicion-venta/consultas.js"></script><script src="consultas-auto.js"></script>
+<main><h1>Consultas del auto</h1><p>Ahora se entra con tu mail de la empresa y tu clave.</p><a id="ir" href="https://tutu-appshet-production.up.railway.app/accesos/consultas/">Entrar</a></main>
+<script>
+// Lo guardado está en este navegador: viaja en la parte de la dirección que no se manda a ningún servidor y la página nueva lo suma.
+{const ir=document.getElementById("ir"),v={};let t="";ir.href+=location.search;
+ try{for(const k of ["consultas-auto"]){const x=JSON.parse(localStorage.getItem(k));if(x)v[k]=x}
+  if(Object.keys(v).length){for(const b of new TextEncoder().encode(JSON.stringify(v)))t+=String.fromCharCode(b);
+   t=btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+   if(t.length<15e5)ir.href+="#guardado="+t}}catch{} // más largo que eso, el navegador no abre la dirección: queda acá
+ location.replace(ir.href)}
+</script>
 </body></html>
