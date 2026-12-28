@@ -35,6 +35,8 @@ textarea{resize:vertical}::placeholder{color:var(--soft);opacity:.8}
 .traer.suelta{outline:3px dashed var(--link)}
 .traer p{font-size:15px;color:var(--soft);margin:4px 0 12px}
 #leido{margin-top:14px;padding:14px 18px;border-radius:14px;border:1px solid var(--borde);background:var(--panel)}#leido b{display:block}#leido li{color:#ffd48a;margin-top:4px}
+.base{margin-top:10px}.base a,#costo a{color:var(--link)}.base a{font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.base a:hover{text-decoration:underline}
+#costo .nota{margin:6px 0 0}.costo b{font-size:24px;line-height:1.3;margin-right:12px}.costo span{color:var(--soft)}.viejo{background:var(--ojobg);color:var(--ojo);border-radius:12px;padding:10px 14px;margin-bottom:10px}
 .oculto{position:absolute;width:1px!important;height:1px!important;min-height:0!important;opacity:0;padding:0!important}.oculto:focus-visible{outline:none}
 .boton{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:1px solid var(--verde);border-radius:12px;background:var(--verde);color:var(--bg);font-size:16px;font-weight:700;cursor:pointer}
 .boton:hover{filter:brightness(1.1)}.boton.claro{background:none;color:#fff;border-color:#ffffff59}.boton.claro:hover{background:#ffffff1f}.boton:disabled{opacity:.6}

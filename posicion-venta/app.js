@@ -16,14 +16,14 @@ const DEUDA={"":"Sin consultar",sin:"No registra deuda",ex:"Exento",con:"Tiene d
 const posicion=()=>({n:"POSICION VENTA",libre:1,f:"GESTIONA TUTU AUTOMOTORES",o:"FORMULARIOS, VERIFICACION, FIRMAS Y GESTORIA",i:vals.pos});
 // Un borrador empezado con los tres costos separados pasa al total único. Los informes guardados quedan como se hicieron.
 function unificar(s){const v=["FORMULARIO 08","VERIFICACION POLICIAL","GASTOS ADMINISTRATIVOS"];if(s?.doc?.some(x=>v.includes(x.n)))s.doc=[posicion(),...s.doc.filter(x=>!v.includes(x.n))];return s}
-const nuevo=(tipo="CONSIGNACION")=>({id:"p"+Date.now().toString(36),tipo,dominio:"",auto:"",cliente:"",tel:"",operacion:"",fecha:hoy(),prov:"",registro:"",sumarInf:tipo==="CONSIGNACION",valor:0,mEstado:"",nota:"PRECIOS SUJETOS A MODIFICACIÓN.",
+const nuevo=(tipo="CONSIGNACION")=>({id:"p"+Date.now().toString(36),tipo,dominio:"",auto:"",cliente:"",tel:"",operacion:"",fecha:hoy(),prov:"",registro:"",sumarInf:tipo==="CONSIGNACION",valor:0,tipoV:"",modelo:"",fiscal:0,mEstado:"",nota:"PRECIOS SUJETOS A MODIFICACIÓN.",
  inf:[{n:"INFORME DE DOMINIO",f:"",o:"",i:vals.dom},{n:"INFORME DE MULTAS",f:"",o:"",i:vals.mul}],
  doc:[posicion(),
   ...["TITULO DEL AUTOMOTOR","TARJETA VERDE","TARJETAS AUTORIZADOS","MANUAL","2DA LLAVE","TUERCA ANTIRROBO"].map(n=>({n,e:"",o:"",i:0})),
   {n:"ART 25",libre:1,f:"",o:"",i:0}],
  pat:[["muni","MUNICIPALIDAD"],["rentas","RENTAS (PROVINCIA)"],["proc","PROCURACION"]].map(([id,n])=>({id,n,f:"",e:"",o:"",i:0})),
  mul:[]});
-function deMuestra(){const s=nuevo();Object.assign(s,{ej:1,dominio:"AB123CD",auto:"FIAT CRONOS DRIVE 1.3 2022",cliente:"JUAN PEREZ",tel:"351 555-0100",prov:"Córdoba",registro:"CORDOBA N° 2",mEstado:"con",valor:15000000});
+function deMuestra(){const s=nuevo();Object.assign(s,{ej:1,dominio:"AB123CD",auto:"FIAT CRONOS DRIVE 1.3 2022",cliente:"JUAN PEREZ",tel:"351 555-0100",prov:"Córdoba",registro:"CORDOBA N° 2",mEstado:"con",valor:15000000,modelo:"2022",fiscal:20000000});
  s.inf[0].o="SIN NOVEDADES";s.inf[0].f=s.inf[1].f=hoy();for(const i of[1,2,4])s.doc[i].e="si";s.doc[3].e="no";
  Object.assign(s.pat[0],{e:"con",f:"10/2026 AL 12/2026",i:142350.4});Object.assign(s.pat[1],{e:"sin"});s.pat[2].e="";
  s.mul=[{l:"SANTA FE",f:"14/02/2025",o:"EXCESO DE VELOCIDAD",i:198740}];return s}
@@ -42,6 +42,9 @@ function pendientes(s=S){const l=[];
 /* ---------- Consultas ---------- */
 function consultas(){$("links").innerHTML=consultasDe(S.prov,S.registro).map(([a,b,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}<small>${esc(b)}</small></a></li>`).join("")}
 
+// Costo anual de la patente: informativo, no entra en cuentas() ni en el PDF.
+function costoPatente(){const[t,u]=Patente.base(S.prov);$("base").textContent=t;$("base").href=u;$("costo").innerHTML=Patente.html({prov:S.prov,valor:importe(S.fiscal),modelo:S.modelo,tipo:S.tipoV})}
+
 /* ---------- Pantalla ---------- */
 const op=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===(v||"")?" selected":""}>${t}</option>`).join("");
 function campo(g,i,k,rot,x,extra=""){const id=`${g}-${i}-${k}`;return`<label>${rot}<input id="${id}" data-g="${g}" data-i="${i}" data-c="${k}" value="${esc(k==="i"?enCampo(importe(x[k])):x[k])}"${k==="i"?' data-plata inputmode="decimal" placeholder="0"':""} ${extra}></label>`}
@@ -52,7 +55,7 @@ function filas(){
  $("doc").innerHTML=S.doc.map((x,i)=>`<div class="fila"><b>${esc(x.n)}</b>${x.libre?campo("doc",i,"f","Quién o qué",x):elegir("doc",i,"Estado",ENTREGA,x)}${campo("doc",i,"o","Observaciones",x)}${campo("doc",i,"i","Importe",x)}</div>`).join("");
  $("pat").innerHTML=S.pat.map((x,i)=>`<div class="fila">${x.id?`<b>${esc(x.n)}</b>`:campo("pat",i,"n","Quién cobra",x)}${elegir("pat",i,"Estado",DEUDA,x)}${campo("pat",i,"f","Períodos",x)}${campo("pat",i,"i","Importe",x,x.e==="con"?"":"disabled")}${campo("pat",i,"o","Observaciones",x)}${x.id?"":quita("pat",i,"deuda")}</div>`).join("");
  $("mul").innerHTML=S.mul.map((x,i)=>`<div class="fila">${campo("mul",i,"l","Lugar",x)}${campo("mul",i,"f","Fecha",x)}${campo("mul",i,"o","Motivo",x)}${campo("mul",i,"i","Importe",x)}${quita("mul",i,"multa")}</div>`).join("")}
-function resumen(){const c=cuentas(),p=pendientes(),f=(t,v,no)=>`<div${no?' class="no"':""}><dt>${t}</dt><dd>${no||plata(v)}</dd></div>`;
+function resumen(){costoPatente();const c=cuentas(),p=pendientes(),f=(t,v,no)=>`<div${no?' class="no"':""}><dt>${t}</dt><dd>${no||plata(v)}</dd></div>`;
  $("rTit").textContent=[S.dominio,S.auto].filter(Boolean).join(" · ")||"Informe nuevo";
  const sinPat=S.pat.some(x=>!x.e&&x.id!=="proc");
  $("res").innerHTML=(S.sumarInf?f("Informes",c.inf):"")+f("Posición venta",c.doc)+f("Patentes",c.pat,sinPat&&!c.pat?"Sin consultar":"")+f("Multas",c.mul,S.mEstado?"":"Sin consultar")+`<div class="total"><dt>${p.some(x=>/consultar|importe/.test(x))?"Total hasta ahora":"Total a cargo del cliente"}</dt><dd>${plata(c.total)}</dd></div>`;
@@ -77,7 +80,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(!b
  if(d.mas){S[d.mas].push(d.mas==="mul"?{l:"",f:"",o:"",i:0}:{n:"",f:"",e:"con",o:"",i:0});if(d.mas==="mul"){S.mEstado="con";$("mEstado").value="con"}filas();$(`${d.mas}-${S[d.mas].length-1}-${d.mas==="mul"?"l":"n"}`).focus()}
  else if(d.quita)S[d.quita].splice(d.i,1),filas();
  else if("cerrar"in d)return b.closest("dialog").close();
- else if(b.closest("#links")){if(S.dominio)navigator.clipboard?.writeText(S.dominio).then(()=>aviso("Patente "+S.dominio+" copiada"),()=>{});return}
+ else if(b.closest("#links")||b.id==="base"){if(S.dominio)navigator.clipboard?.writeText(S.dominio).then(()=>aviso("Patente "+S.dominio+" copiada"),()=>{});return}
  else return;
  resumen();borrador()});
 

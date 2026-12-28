@@ -49,6 +49,14 @@
 <section><h2>Infracciones</h2>
  <label class="estado">Resultado de la consulta<select id="mEstado" data-k="mEstado"><option value="">Sin consultar</option><option value="sin">Sin multas</option><option value="con">Tiene multas</option></select></label>
  <div class="filas" id="mul"></div><button type="button" class="sumar" data-mas="mul">Agregar una multa</button></section>
+<section><h2>Cuánto paga de patente por año</h2>
+ <p class="nota">Es lo que cuesta la patente, no la deuda. No se suma al total ni sale en el PDF. Usa la provincia de arriba.</p>
+ <div class="campos">
+  <label class="c2">Tipo<select id="tipoV" data-k="tipoV"><option value="">Auto o SUV</option><option value="pickup">Pick-up o utilitario</option></select></label>
+  <label class="c2">Año del modelo<input id="modelo" data-k="modelo" inputmode="numeric" maxlength="4" placeholder="2022"></label>
+  <label class="c2">Valuación fiscal<input id="fiscal" data-k="fiscal" data-plata inputmode="decimal" placeholder="0"></label></div>
+ <p class="base"><a id="base" target="_blank" rel="noopener"></a></p>
+ <div id="costo" role="status"></div></section>
 <section><h2>Notas</h2><label>Aparecen en el informe<textarea id="nota" data-k="nota" rows="3"></textarea></label></section>
 </div>
 
@@ -72,6 +80,7 @@
 
 <script src="lectura.js"></script>
 <script src="consultas.js"></script>
+<script src="patente.js"></script>
 <script src="informe.js"></script>
 <script src="app.js"></script>
 </body></html>

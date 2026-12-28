@@ -23,8 +23,16 @@
   <div><h3>Informe de multas en PDF</h3><p>Soltá acá el PDF de SUATS y se carga solo.</p><label class="boton claro" for="pdf">Elegir PDF</label><input type="file" id="pdf" accept="application/pdf,.pdf" class="oculto"></div>
   <div><h3>Deuda de Rentas o Municipalidad</h3><p>En la página del resultado: Ctrl+A, Ctrl+C. Pegalo acá y se carga el total.</p><textarea id="pega" rows="2" aria-label="Pegar el resultado de la consulta" placeholder="Pegar acá"></textarea></div></div>
  <div id="leido" role="status" hidden></div></section>
+<section><h2>Cuánto paga de patente por año</h2>
+ <p class="nota">Es lo que cuesta la patente, no la deuda. No se suma al resumen. Usa la provincia de arriba.</p>
+ <div class="campos">
+  <label class="c2">Tipo<select id="tipoV"><option value="">Auto o SUV</option><option value="pickup">Pick-up o utilitario</option></select></label>
+  <label class="c2">Año del modelo<input id="modelo" inputmode="numeric" maxlength="4" placeholder="2022"></label>
+  <label class="c2">Valuación fiscal<input id="fiscal" data-plata inputmode="decimal" placeholder="0"></label></div>
+ <p class="base"><a id="base" target="_blank" rel="noopener"></a></p>
+ <div id="costo" role="status"></div></section>
 </div>
 <aside aria-label="Resumen"><div class="caja"><h2 id="tit"></h2><dl id="res"></dl><div id="faltan" hidden></div>
  <button type="button" class="boton" id="copiar">Copiar resumen</button><p id="aviso" role="status"></p></div></aside></main>
-<script src="../posicion-venta/lectura.js"></script><script src="../posicion-venta/consultas.js"></script><script src="consultas-auto.js"></script>
+<script src="../posicion-venta/lectura.js"></script><script src="../posicion-venta/consultas.js"></script><script src="../posicion-venta/patente.js"></script><script src="consultas-auto.js"></script>
 </body></html>

@@ -6,7 +6,7 @@ const enCampo=n=>n?(+n).toLocaleString("es-AR",{minimumFractionDigits:n%1?2:0,ma
 const ESTADO={"":"Sin consultar",sin:"Sin deuda",con:"Tiene deuda"};
 const INFO=["Radicación (DNRPA)","Estimador de costos (DNRPA)"]; // no son deuda
 const TASA="Tasa municipal (Rentas Córdoba)";
-const vacio=()=>({dominio:"",prov:"",registro:"",r:{}});
+const vacio=()=>({dominio:"",prov:"",registro:"",tipoV:"",modelo:"",fiscal:0,r:{}});
 let S=vacio();try{S={...S,...JSON.parse(localStorage.getItem(CLAVE))}}catch{}
 // Enlace desde otra web: ?dominio=AB123CD abre ese auto.
 const pedido=patente(new URLSearchParams(location.search).get("dominio")||"").slice(0,9);if(pedido&&pedido!==S.dominio)S={...vacio(),dominio:pedido};
@@ -22,13 +22,17 @@ const total=()=>suma(deudas().map(debe))-(dosMuni()?Math.min(debe(TASA),debe(MUN
 function resumen(){$("tit").textContent=S.dominio||"Sin patente";const d=deudas(),con=d.filter(n=>S.r[n]?.e==="con"),falta=d.filter(n=>!S.r[n]?.e),sinImp=con.filter(n=>!S.r[n].i);
  $("res").innerHTML=d.filter(n=>S.r[n]?.e).map(n=>`<div><dt>${esc(n)}</dt><dd>${S.r[n].e==="con"?plata(S.r[n].i):"Sin deuda"}</dd></div>`).join("")+`<div class="total"><dt>${falta.length||sinImp.length?"Deuda encontrada hasta ahora":"Deuda total"}</dt><dd>${plata(total())}</dd></div>`;
  const t=[];if(falta.length)t.push("Falta consultar: "+falta.join(", ")+".");if(sinImp.length)t.push("Falta el importe: "+sinImp.join(", ")+".");if(dosMuni())t.push("La tasa municipal puede figurar en las dos páginas: sumé solo la más alta.");if(con.filter(n=>/^(Multas|SUATS)/.test(n)).length>1)t.push("Hay multas en más de una página y pueden ser las mismas actas: comparalas antes de cobrar.");$("faltan").hidden=!t.length;$("faltan").textContent=t.join(" ")}
-function todo(){for(const k of["dominio","prov","registro"])$(k).value=S[k];lista();resumen()}
+// Costo anual de la patente: informativo, no es deuda y no entra en el resumen.
+function costo(){const[t,u]=Patente.base(S.prov);$("base").textContent=t;$("base").href=u;$("costo").innerHTML=Patente.html({prov:S.prov,valor:S.fiscal,modelo:S.modelo,tipo:S.tipoV})}
+function campos(){for(const k of["tipoV","modelo"])$(k).value=S[k];$("fiscal").value=enCampo(S.fiscal);costo()}
+function todo(){for(const k of["dominio","prov","registro"])$(k).value=S[k];campos();lista();resumen()}
 let tA;const aviso=t=>{$("aviso").textContent=t;clearTimeout(tA);tA=setTimeout(()=>$("aviso").textContent="",6000)};
 const mostrar=(t,av=[])=>{$("leido").hidden=false;$("leido").innerHTML=`<b>${esc(t)}</b><ul>${av.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`};
-$("dominio").oninput=e=>{const d=patente(e.target.value);if(d!==S.dominio&&Object.keys(S.r).length){S.r={};$("leido").hidden=true;lista()}S.dominio=d;resumen();guardar()};
-$("prov").onchange=e=>{S.prov=e.target.value;lista();resumen();guardar()};$("registro").oninput=e=>{S.registro=e.target.value;lista();resumen();guardar()};
+$("dominio").oninput=e=>{const d=patente(e.target.value);if(d!==S.dominio){if(Object.keys(S.r).length){S.r={};$("leido").hidden=true;lista()}if(S.dominio.length>5&&(S.modelo||S.fiscal)){Object.assign(S,{tipoV:"",modelo:"",fiscal:0});campos()}}S.dominio=d;resumen();guardar()};
+$("prov").onchange=e=>{S.prov=e.target.value;costo();lista();resumen();guardar()};$("registro").oninput=e=>{S.registro=e.target.value;lista();resumen();guardar()};
 $("cons").addEventListener("input",e=>{const n=e.target.dataset.n,r=S.r[n]=S.r[n]||{e:"",i:0};if(e.target.tagName==="SELECT"){r.e=e.target.value;if(r.e!=="con")r.i=0;const id=e.target.id;lista();$(id).focus()}else r.i=importe(e.target.value);resumen();guardar()});
-$("cons").addEventListener("click",e=>{if(e.target.closest("a")&&S.dominio)navigator.clipboard?.writeText(S.dominio).then(()=>aviso("Patente "+S.dominio+" copiada"),()=>{})});
+for(const k of["tipoV","modelo","fiscal"])$(k).oninput=e=>{S[k]=k==="fiscal"?importe(e.target.value):e.target.value;costo();guardar()};$("fiscal").onchange=e=>{e.target.value=enCampo(S.fiscal)};
+for(const i of["cons","base"])$(i).addEventListener("click",e=>{if(e.target.closest("a")&&S.dominio)navigator.clipboard?.writeText(S.dominio).then(()=>aviso("Patente "+S.dominio+" copiada"),()=>{})});
 const otra=l=>S.dominio&&l.length&&!l.includes(S.dominio);
 $("pega").onpaste=e=>{e.preventDefault();const r=leerTexto(e.clipboardData.getData("text"));
  if(!r)return mostrar("No reconozco ese texto.",["Leo Rentas Córdoba y la Municipalidad de Córdoba. Lo demás se marca a mano en la lista."]);
